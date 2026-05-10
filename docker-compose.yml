@@ -1,0 +1,10 @@
+version: "3.9"
+services:
+  web-e2e-tester:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - ZAP_API_URL=${ZAP_API_URL:-}
+    volumes:
+      - ./reports:/app/reports

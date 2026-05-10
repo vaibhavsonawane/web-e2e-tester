@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web E2E Tester</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>Web E2E Tester</h1>
+    <p>Automated multi-category testing for web applications.</p>
+    <div class="disclaimer">⚠️ Security disclaimer: Test only applications you own or are explicitly authorized to test.</div>
+  </header>
+
+  <main class="container">
+    <form id="scan-form">
+      <label>Application URL*
+        <input id="application_url" type="url" required placeholder="https://example.com" />
+      </label>
+
+      <details>
+        <summary>Advanced options</summary>
+
+        <div class="grid">
+          <label>Username <input id="username" type="text" /></label>
+          <label>Password <input id="password" type="password" /></label>
+          <label>Login URL <input id="login_url" type="url" /></label>
+          <label>Username Selector <input id="username_selector" type="text" value="input[name='username'], input[type='email']" /></label>
+          <label>Password Selector <input id="password_selector" type="text" value="input[name='password'], input[type='password']" /></label>
+          <label>Submit Selector <input id="submit_selector" type="text" value="button[type='submit'], input[type='submit']" /></label>
+          <label>App Name <input id="app_name" type="text" /></label>
+          <label>App Type
+            <select id="app_type">
+              <option value="">--</option>
+              <option value="SPA">SPA</option>
+              <option value="MPA">MPA</option>
+              <option value="API">API</option>
+            </select>
+          </label>
+          <label>Crawl Depth <input id="crawl_depth" type="number" min="0" max="5" value="2" /></label>
+          <label>Max Pages <input id="max_pages" type="number" min="1" max="200" value="25" /></label>
+          <label>Paths to Skip (comma-separated) <input id="paths_to_skip" type="text" placeholder="/logout,/checkout" /></label>
+        </div>
+
+        <fieldset>
+          <legend>Browsers</legend>
+          <label><input type="checkbox" name="browsers" value="chromium" checked /> Chromium</label>
+          <label><input type="checkbox" name="browsers" value="firefox" checked /> Firefox</label>
+          <label><input type="checkbox" name="browsers" value="webkit" checked /> WebKit</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Viewports</legend>
+          <label><input type="checkbox" name="viewports" value="desktop" checked /> Desktop</label>
+          <label><input type="checkbox" name="viewports" value="tablet" checked /> Tablet</label>
+          <label><input type="checkbox" name="viewports" value="mobile" checked /> Mobile</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Categories</legend>
+          <label><input type="checkbox" name="categories" value="functionality" checked /> Functionality</label>
+          <label><input type="checkbox" name="categories" value="usability" checked /> Usability</label>
+          <label><input type="checkbox" name="categories" value="security" checked /> Security</label>
+          <label><input type="checkbox" name="categories" value="compatibility" checked /> Compatibility</label>
+          <label><input type="checkbox" name="categories" value="links" checked /> Links</label>
+          <label><input type="checkbox" name="categories" value="forms" checked /> Forms</label>
+          <label><input type="checkbox" name="categories" value="unit" checked /> Unit</label>
+        </fieldset>
+      </details>
+
+      <button type="submit">Start Scan</button>
+    </form>
+
+    <section id="progress" class="hidden">
+      <h2>Scan Progress</h2>
+      <div class="progress-bar"><div id="progress-inner"></div></div>
+      <p id="progress-text">Queued...</p>
+    </section>
+
+    <section id="results" class="hidden">
+      <h2>Scan Complete</h2>
+      <div id="summary-cards" class="cards"></div>
+      <div class="downloads">
+        <a id="dl-html" target="_blank">Download HTML report</a>
+        <a id="dl-json" target="_blank">Download JSON report</a>
+        <a id="dl-csv" target="_blank">Download test cases CSV</a>
+        <a id="dl-cases-json" target="_blank">Download test cases JSON</a>
+      </div>
+      <table id="results-table">
+        <thead>
+          <tr>
+            <th>Category</th><th>Check</th><th>Status</th><th>Severity</th><th>Details</th><th>Suggested Fix</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
