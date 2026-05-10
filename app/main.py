@@ -4,7 +4,7 @@ import logging
 import subprocess
 from pathlib import Path
 from threading import Lock
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import FileResponse
@@ -41,6 +41,14 @@ def update_scan_status(run_id: str, **kwargs: object) -> None:
         scan_status[run_id] = current.model_copy(update=kwargs)
 
 
+def resolve_run_dir(run_id: UUID) -> Path:
+    run_id_str = str(run_id)
+    for child in REPORTS_ROOT.iterdir():
+        if child.is_dir() and child.name == run_id_str:
+            return child
+    raise HTTPException(status_code=404, detail="Run not found")
+
+
 @app.get("/")
 def index() -> FileResponse:
     return FileResponse(STATIC_DIR / "index.html")
@@ -68,41 +76,42 @@ def start_scan(payload: ScanRequest, background_tasks: BackgroundTasks) -> dict[
 
 
 @app.get("/api/scan/{run_id}/status")
-def get_scan_status(run_id: str) -> dict:
+def get_scan_status(run_id: UUID) -> dict:
+    run_id_str = str(run_id)
     with _status_lock:
-        status = scan_status.get(run_id)
+        status = scan_status.get(run_id_str)
     if not status:
         raise HTTPException(status_code=404, detail="Run not found")
     return status.model_dump(mode="json")
 
 
 @app.get("/api/scan/{run_id}/report.json")
-def get_report_json(run_id: str) -> FileResponse:
-    path = REPORTS_ROOT / run_id / "report.json"
+def get_report_json(run_id: UUID) -> FileResponse:
+    path = resolve_run_dir(run_id) / "report.json"
     if not path.exists():
         raise HTTPException(status_code=404, detail="Report not found")
     return FileResponse(path)
 
 
 @app.get("/api/scan/{run_id}/report.html")
-def get_report_html(run_id: str) -> FileResponse:
-    path = REPORTS_ROOT / run_id / "report.html"
+def get_report_html(run_id: UUID) -> FileResponse:
+    path = resolve_run_dir(run_id) / "report.html"
     if not path.exists():
         raise HTTPException(status_code=404, detail="Report not found")
     return FileResponse(path)
 
 
 @app.get("/api/scan/{run_id}/test-cases.csv")
-def get_test_cases_csv(run_id: str) -> FileResponse:
-    path = REPORTS_ROOT / run_id / "test-cases.csv"
+def get_test_cases_csv(run_id: UUID) -> FileResponse:
+    path = resolve_run_dir(run_id) / "test-cases.csv"
     if not path.exists():
         raise HTTPException(status_code=404, detail="Test cases not found")
     return FileResponse(path)
 
 
 @app.get("/api/scan/{run_id}/test-cases.json")
-def get_test_cases_json(run_id: str) -> FileResponse:
-    path = REPORTS_ROOT / run_id / "test-cases.json"
+def get_test_cases_json(run_id: UUID) -> FileResponse:
+    path = resolve_run_dir(run_id) / "test-cases.json"
     if not path.exists():
         raise HTTPException(status_code=404, detail="Test cases not found")
     return FileResponse(path)
